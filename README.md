@@ -30,6 +30,12 @@ docker compose up --build
 
 The API will be available at `http://localhost:8080`.
 
+## Default Credentials
+
+The API seeds a default user on startup for testing:
+- **Email**: `test@example.com`
+- **Password**: `password123`
+
 ## API Reference
 
 ### Auth
