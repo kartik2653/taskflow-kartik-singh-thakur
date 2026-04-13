@@ -6,6 +6,8 @@ import (
 	"os"
 
 	"github.com/kartik/taskflow/internal/config"
+	"github.com/kartik/taskflow/internal/models"
+	"github.com/kartik/taskflow/internal/utils"
 	"gorm.io/driver/postgres"
 	"gorm.io/gorm"
 	"gorm.io/gorm/logger"
@@ -40,6 +42,31 @@ func Connect() {
 	sqlDB.SetMaxOpenConns(100)
 
 	slog.Info("Database connected successfully")
+	SeedData()
+}
+
+func SeedData() {
+	var count int64
+	DB.Model(&models.User{}).Where("email = ?", "test@example.com").Count(&count)
+	if count == 0 {
+		hashedPassword, err := utils.HashPassword("password123")
+		if err != nil {
+			slog.Error("Failed to hash seeded password", "error", err)
+			return
+		}
+
+		user := models.User{
+			Name:     "Test User",
+			Email:    "test@example.com",
+			Password: hashedPassword,
+		}
+
+		if err := DB.Create(&user).Error; err != nil {
+			slog.Error("Failed to seed default user", "error", err)
+		} else {
+			slog.Info("Default user seeded successfully", "email", "test@example.com")
+		}
+	}
 }
 
 func GetDSN() string {
